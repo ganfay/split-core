@@ -1,0 +1,36 @@
+# Memory limits: one project must not take the whole small server.
+# Server with one shared Caddy for several projects (network "edge-split", made by the shared
+# Caddy from the radar repo, deploy/server/edge). Use after the main file:
+#   docker compose --env-file backend/.env -f docker-compose.prod.yaml -f docker-compose.edge.yaml up -d
+x-log: &log { driver: json-file, options: { max-size: 5m, max-file: "3" } }
+
+services:
+  frontend:
+    mem_limit: 64m
+    logging: *log
+    networks:
+      default:
+      edge-split:
+        aliases: [splitcore-frontend]
+  web:
+    mem_limit: 200m
+    logging: *log
+  bot:
+    mem_limit: 200m
+    logging: *log
+  split-notify:
+    mem_limit: 100m
+    logging: *log
+  db:
+    mem_limit: 350m
+    logging: *log
+  redis:
+    mem_limit: 150m
+    logging: *log
+  rabbitmq:
+    mem_limit: 400m
+    logging: *log
+
+networks:
+  edge-split:
+    external: true

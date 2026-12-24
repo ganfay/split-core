@@ -1,5 +1,8 @@
 services:
+  # Own HTTPS, for a server with only SplitCore: add --profile caddy.
+  # With a shared Caddy use docker-compose.edge.yaml instead.
   caddy:
+    profiles: [caddy]
     image: caddy:2.10-alpine
     container_name: split_core_caddy
     restart: unless-stopped
@@ -59,6 +62,7 @@ services:
       REDIS_PASS: ${REDIS_PASS}
       RMQ_USER: ${RMQ_USER}
       RMQ_PASS: ${RMQ_PASS}
+      RMQ_HOST: rabbitmq
       GRPC_PORT: ${GRPC_PORT:-:50001}
       ENV: ${ENV:-production}
       JWT_SECRET_ACCESS: ${JWT_SECRET_ACCESS}
@@ -93,6 +97,7 @@ services:
       REDIS_PASS: ${REDIS_PASS}
       RMQ_USER: ${RMQ_USER}
       RMQ_PASS: ${RMQ_PASS}
+      RMQ_HOST: rabbitmq
       GRPC_PORT: ${GRPC_PORT:-:50001}
       ENV: ${ENV:-production}
       JWT_SECRET_ACCESS: ${JWT_SECRET_ACCESS}
@@ -146,7 +151,7 @@ services:
       retries: 8
 
   rabbitmq:
-    image: rabbitmq:4.3.2-management
+    image: rabbitmq:4.3.2
     container_name: split_core_rabbitmq
     restart: unless-stopped
     environment:
@@ -156,9 +161,11 @@ services:
       - rabbitmqdata:/var/lib/rabbitmq
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 8
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 60s
+      start_interval: 5s
 
   migrate:
     image: migrate/migrate:v4.19.1

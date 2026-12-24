@@ -77,12 +77,13 @@ jobs:
           key: ${{ secrets.SERVER_SSH_KEY }}
           passphrase: ${{ secrets.SERVER_SSH_PASSPHRASE }}
           script: |
+            set -e
             cd ${{ secrets.SERVER_PROJECT_DIR || '/home/user/split-core' }}
             git pull
             if [ -n "${{ secrets.GHCR_PAT }}" ]; then
               echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
             fi
-            docker compose --env-file backend/.env -f docker-compose.prod.yaml pull
-            docker compose --env-file backend/.env -f docker-compose.prod.yaml --profile tools run --rm migrate
-            docker compose --env-file backend/.env -f docker-compose.prod.yaml up -d
+            docker compose --env-file backend/.env -f docker-compose.prod.yaml -f docker-compose.edge.yaml pull
+            docker compose --env-file backend/.env -f docker-compose.prod.yaml -f docker-compose.edge.yaml --profile tools run --rm migrate
+            docker compose --env-file backend/.env -f docker-compose.prod.yaml -f docker-compose.edge.yaml up -d
             docker image prune -f
