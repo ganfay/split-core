@@ -10,7 +10,7 @@ MIGRATIONS_DIR = backend/internal/repository/postgres_migrations
 DB_URL = postgresql://${PG_USER}:${PG_PASS}@db:${PG_PORT}/${PG_DB}?sslmode=disable
 
 env-up:
-	@docker compose up -d db redis rabbitmq
+	@docker compose up -d db redis rabbitmq --build
 
 env-down:
 	@docker compose down db redis rabbitmq
@@ -18,7 +18,7 @@ env-down:
 env-cleanup:
 	@read -p "Clear all volume files? Risk of data loss. [y/N]: " ans; \
 	if [ "$$ans" = "y" ]; then \
-	  docker compose down -v db redis && \
+	  docker compose down -v db redis rabbitmq && \
 	  echo "Containers and volumes completely wiped"; \
 	else \
 	  echo "Clear canceled"; \

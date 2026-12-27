@@ -36,10 +36,11 @@ type RedisConfig struct {
 type RabbitMQConfig struct {
 	User     string `env:"RMQ_USER" env-required:"true"`
 	Password string `env:"RMQ_PASS" env-required:"true"`
+	Host     string `env:"RMQ_HOST" env-required:"true"`
 }
 
 func (r RabbitMQConfig) UrlRmq() string {
-	return fmt.Sprintf("amqp://%s:%s@rabbitmq:5672/", r.User, r.Password)
+	return fmt.Sprintf("amqp://%s:%s@%s:5672/", r.User, r.Password, r.Host)
 }
 
 func (p PGConfig) URL() string {

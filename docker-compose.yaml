@@ -69,6 +69,7 @@ services:
       REDIS_PORT: ${REDIS_PORT}
       RMQ_PASS: ${RMQ_PASS}
       RMQ_USER: ${RMQ_USER}
+      RMQ_HOST: rabbitmq
       GRPC_PORT: ${GRPC_PORT}
   bot:
     image: ghcr.io/ganfay/split-core/bot:latest
@@ -105,6 +106,7 @@ services:
       REDIS_PORT: ${REDIS_PORT}
       RMQ_PASS: ${RMQ_PASS}
       RMQ_USER: ${RMQ_USER}
+      RMQ_HOST: rabbitmq
       GRPC_PORT: ${GRPC_PORT}
   migrate:
     image: migrate/migrate:v4.19.1
@@ -120,6 +122,7 @@ services:
     volumes:
       - redisdata:/data
     environment:
+      REDIS_HOST: ${REDIS_HOST}
       REDIS_PASSWORD: ${REDIS_PASS}
     command: >
       redis-server
