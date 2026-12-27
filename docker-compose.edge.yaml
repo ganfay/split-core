@@ -6,6 +6,8 @@ x-log: &log { driver: json-file, options: { max-size: 5m, max-file: "3" } }
 
 services:
   frontend:
+    # The bot name is built into the site. FRONTEND_IMAGE lets a server run a site built for another bot.
+    image: ${FRONTEND_IMAGE:-ghcr.io/ganfay/split-core/frontend:latest}
     mem_limit: 64m
     logging: *log
     networks:
